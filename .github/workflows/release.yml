@@ -70,7 +70,7 @@ jobs:
             throw "libmpv-2.dll SHA-256 mismatch: expected $expectedDllSha256, got $actualDllSha256"
           }
 
-      - name: Stage release files, build MSI installer, and package portable ZIP
+      - name: Stage release files and build single Windows MSI installer
         shell: pwsh
         run: |
           $tag = if ("${{ inputs.tag }}" -ne "") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
@@ -93,30 +93,16 @@ jobs:
             -arch x64 `
             -o "$msiOut"
 
-          $zipOut = "dist/WallFrame-$tag-win64-portable.zip"
-          Compress-Archive -Path dist/stage/* -DestinationPath "$zipOut" -Force
-
-          $hashes = @(
-            "$((Get-FileHash $msiOut -Algorithm SHA256).Hash.ToLower())  $(Split-Path $msiOut -Leaf)",
-            "$((Get-FileHash $zipOut -Algorithm SHA256).Hash.ToLower())  $(Split-Path $zipOut -Leaf)"
-          )
-          Set-Content -Path "dist/SHA256SUMS-win64.txt" -Value $hashes -Encoding UTF8
-
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: |
-            dist/WallFrame-*-win64-setup.msi
-            dist/WallFrame-*-win64-portable.zip
+          subject-path: dist/WallFrame-*-win64-setup.msi
 
-      - name: Upload Windows assets to GitHub Release
+      - name: Upload Windows MSI to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag != '' && inputs.tag || github.ref_name }}
-          files: |
-            dist/WallFrame-*-win64-setup.msi
-            dist/WallFrame-*-win64-portable.zip
-            dist/SHA256SUMS-win64.txt
+          files: dist/WallFrame-*-win64-setup.msi
 
   build-macos-release:
     name: Build macOS Apple Silicon DMG
