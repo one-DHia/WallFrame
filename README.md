@@ -5,139 +5,139 @@
 <h1 align="center">WallFrame</h1>
 
 <p align="center">
-  Donnez vie à votre bureau macOS avec des fonds d'écran animés légers, fluides et natifs.<br />
-  Vidéos, GIFs, images, HTML, modèles Live2D &amp; scènes — directement derrière vos icônes.
+  Bring your macOS desktop to life with lightweight, smooth, native live wallpapers.<br />
+  Videos, GIFs, images, HTML, Live2D models &amp; scenes — right behind your desktop icons.
 </p>
 
 <p align="center">
   <a href="https://github.com/one-DHia/WallFrame/releases/latest">
-    <img src="https://img.shields.io/github/v/release/one-DHia/WallFrame?color=38bdf8&style=for-the-badge&label=T%C3%A9l%C3%A9charger" alt="Télécharger la dernière version" />
+    <img src="https://img.shields.io/github/v/release/one-DHia/WallFrame?color=38bdf8&style=for-the-badge&label=Download" alt="Download latest release" />
   </a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS Apple Silicon" />
-  <img src="https://img.shields.io/badge/Moteur-Metal%20%2B%20Rust-f97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust et Metal" />
+  <img src="https://img.shields.io/badge/Engine-Metal%20%2B%20Rust-f97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust and Metal" />
   <a href="LICENSE-MIT">
-    <img src="https://img.shields.io/badge/Licence-MIT%20%2F%20Apache--2.0-34d399?style=for-the-badge" alt="Licence MIT / Apache-2.0" />
+    <img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-34d399?style=for-the-badge" alt="License MIT / Apache-2.0" />
   </a>
 </p>
 
 ---
 
-## ✨ Téléchargement & Installation (Guide simple)
+## ✨ Download & Install (Simple Guide)
 
-> **Prérequis :** Mac avec puce Apple Silicon (**M1, M2, M3, M4…**) et **macOS 13 (Ventura)** ou plus récent.
+> **Requirements:** Apple Silicon Mac (**M1, M2, M3, M4…**) running **macOS 13 (Ventura)** or later.
 
-1. **Téléchargez** le fichier **`WallFrame-1.0.0-arm64.dmg`** depuis la page **[Releases](https://github.com/one-DHia/WallFrame/releases/latest)**.
-2. **Ouvrez** le `.dmg` puis **glissez-déposez `WallFrame.app`** dans le dossier **`Applications`**.
-3. **Lancez `WallFrame`** depuis `Applications` ou Spotlight.
+1. **Download** **`WallFrame-1.0.0-arm64.dmg`** from the **[Releases](https://github.com/one-DHia/WallFrame/releases/latest)** page.
+2. **Open** the `.dmg` and **drag `WallFrame.app`** into your **`Applications`** folder.
+3. **Launch `WallFrame`** from `Applications` or Spotlight.
 
-### Première ouverture sur macOS *(normal sans compte Apple Developer)*
-Comme **WallFrame** est gratuit et indépendant (non notarisé par Apple), macOS peut afficher une première alerte de sécurité (*« développeur non identifié »*). Ce n'est **pas** un virus :
+### First Launch on macOS *(normal without an Apple Developer account)*
+Because **WallFrame** is free and independent (not notarized by Apple), macOS may show a one-time notice (*"unidentified developer"*). It is **not** a virus:
 
-- **Méthode simple :**
-  1. Essayez d'ouvrir `WallFrame` une première fois, puis cliquez sur **OK / Terminé**.
-  2. Ouvrez **Réglages Système → Confidentialité et sécurité**.
-  3. Descendez jusqu'au message concernant `WallFrame` et cliquez sur **Ouvrir quand même**.
-- **Ou en une commande Terminal :**
+- **Easy way:**
+  1. Try opening `WallFrame` once, then click **OK / Done**.
+  2. Open **System Settings → Privacy & Security**.
+  3. Scroll down to the message about `WallFrame` and click **Open Anyway**.
+- **Or via a single Terminal command:**
   ```bash
   xattr -cr /Applications/WallFrame.app
   ```
 
 ---
 
-## 🌟 Ce que WallFrame peut faire
+## 🌟 Features
 
-| Fonction | En bref |
+| Feature | Summary |
 | --- | --- |
-| 🎬 **Vidéos plein écran** | Lit vos fichiers `.mp4`, `.mov`, `.webm`, `.mkv` en boucle fluide, **sans barres noires** et **sans contrôles Safari**. |
-| 🖼️ **Images, GIFs &amp; Web** | Supporte `.png`, `.jpg`, `.webp`, `.gif` et les fonds d'écran HTML/JS interactifs. |
-| 🎭 **Live2D &amp; Scènes (Metal)** | Rendu natif GPU **Metal** pour les modèles Live2D (`.model3.json`) et scènes Wallpaper Engine (`.pkg` / `scene.json`). |
-| 💾 **Historique sauvegardé** | Garde automatiquement vos fonds d'écran utilisés avec leurs **miniatures** (aucun chemin de fichier encombrant). |
-| 🌙 **Arrière-plan &amp; barre de menus** | Fermez ou réduisez la fenêtre : le fond d'écran continue de tourner. Contrôle rapide depuis la barre de menus macOS. |
-| 🔒 **Verrouillage &amp; veille** | Pause/reprise automatique quand le Mac se verrouille ou se met en veille + bouton **Set as Lock Screen**. |
-| 💤 **Économiseur d'écran natif** | Inclut **`WallFrame.saver`** (AVFoundation) pour jouer votre fond d'écran animé comme économiseur macOS. |
-| 🚀 **Lancement au démarrage** | Option **Launch at Login** intégrée en un clic. |
+| 🎬 **Fullscreen Videos** | Plays `.mp4`, `.mov`, `.webm`, and `.mkv` files in a smooth loop with **no black bars** and **no Safari controls**. |
+| 🖼️ **Images, GIFs &amp; Web** | Supports `.png`, `.jpg`, `.webp`, `.gif`, and interactive HTML/JS wallpapers. |
+| 🎭 **Live2D &amp; Scenes (Metal)** | Native **Metal** GPU rendering for Live2D models (`.model3.json`) and Wallpaper Engine scenes (`.pkg` / `scene.json`). |
+| 💾 **Saved Library** | Automatically remembers wallpapers you use with clean **thumbnails** (no cluttered file paths). |
+| 🌙 **Background &amp; Menu Bar** | Close or minimize the window — your wallpaper keeps playing. Quick controls live in the macOS menu bar. |
+| 🔒 **Lock Screen &amp; Sleep** | Automatically pauses when your Mac locks or sleeps, plus a **Set as Lock Screen** button. |
+| 💤 **Native Screensaver** | Bundles **`WallFrame.saver`** (AVFoundation) to use your live wallpaper as a macOS screensaver. |
+| 🚀 **Launch at Login** | One-click **Launch at Login** toggle built right in. |
 
-### Comment l'utiliser ?
-1. Cliquez sur **Open File…** pour choisir une vidéo, image, GIF, modèle Live2D, scène `.pkg` ou fichier HTML.
-2. Ajustez le cadrage (**Cover** / **Contain** / **Stretch**), le son (**Mute / Unmute**) ou la pause.
-3. Fermez la fenêtre : **WallFrame** reste discret dans votre barre de menus pendant que votre bureau reste animé.
-
----
-
-## ❓ Questions fréquentes
-
-- **Est-ce que WallFrame ralentit mon Mac ?**
-  Non. La fenêtre du gestionnaire est légère, les vidéos sont décodées par le matériel Apple Silicon, et l'app se met **automatiquement en pause** dès que vous verrouillez ou mettez en veille votre Mac.
-- **Mes fichiers vidéo sont-ils envoyés sur Internet ?**
-  Non. **WallFrame** fonctionne **100 % en local** sur votre Mac, sans compte et sans télémétrie.
-- **Comment quitter complètement WallFrame ?**
-  Cliquez sur l'icône **WallFrame** dans la barre de menus (en haut à droite) → **Quit WallFrame**, ou appuyez sur **`Cmd + Q`**.
-- **Comment désinstaller ?**
-  Quittez l'app, supprimez `/Applications/WallFrame.app`, puis (optionnel) `~/Library/Application Support/WallFrame` et `~/Library/Screen Savers/WallFrame.saver`.
+### How to Use It
+1. Click **Open File…** to pick a video, image, GIF, Live2D model, `.pkg` scene, or HTML wallpaper.
+2. Adjust framing (**Cover** / **Contain** / **Stretch**), audio (**Mute / Unmute**), or pause.
+3. Close the window — **WallFrame** stays quietly in your menu bar while your desktop stays animated.
 
 ---
 
-## 🛠️ Section Technique (Développeurs)
+## ❓ FAQ
 
-### Architecture macOS
+- **Will WallFrame slow down my Mac?**
+  No. The manager window is lightweight, video decoding is hardware-accelerated on Apple Silicon, and playback **automatically pauses** when your Mac locks or goes to sleep.
+- **Are my files uploaded anywhere?**
+  No. **WallFrame** runs **100% locally** on your Mac — no account, no cloud, no telemetry.
+- **How do I fully quit WallFrame?**
+  Click the **WallFrame** icon in the top-right menu bar → **Quit WallFrame**, or press **`Cmd + Q`**.
+- **How do I uninstall?**
+  Quit the app, delete `/Applications/WallFrame.app`, and optionally remove `~/Library/Application Support/WallFrame` and `~/Library/Screen Savers/WallFrame.saver`.
+
+---
+
+## 🛠️ Technical Guide (For Developers)
+
+### macOS Architecture
 
 ```text
 WallFrame/
 ├── crates/
-│   ├── macos-app/          App native macOS (AppKit NSWindow kCGDesktopWindowLevel,
+│   ├── macos-app/          Native macOS app (AppKit NSWindow at kCGDesktopWindowLevel,
 │   │   ├── src/main.rs     NSStatusItem, NSWorkspace/Lock observers, LaunchAgent, IPC)
-│   │   ├── src/ui.html     Interface dark native embarquée (WKWebView via wallframeui://)
-│   │   ├── assets/icon.png Icône WallFrame (512x512 -> AppIcon.icns)
+│   │   ├── src/ui.html     Embedded dark UI (WKWebView via wallframeui://)
+│   │   ├── assets/icon.png WallFrame app icon (512x512 -> AppIcon.icns)
 │   │   └── screensaver/    WallFrame.saver (Objective-C, ScreenSaver + AVFoundation)
-│   ├── render/             Moteur wgpu 31 (backend Metal), naga GLSL->WGSL, Live2D, scènes 2D/3D
-│   ├── web/                WKWebView (wry) pour fonds HTML/JS & lecteur média HTTP 206
-│   ├── pkg/                Parseurs clean-room .pkg, .tex (LZ4, BC1-3), .mdl
-│   ├── scene/              Modèles project.json / scene.json & détection Steam macOS
-│   ├── script/             Sandbox rquickjs SceneScript
-│   ├── audio/              Lecture audio CoreAudio (rodio) + stubs WASAPI/SMTC non-Windows
-│   ├── video/              Wrapper dynamique libloading (libmpv.dylib / libmpv-2.dll)
-│   ├── desktop-host/       Backend bureau (Win32 + stub Unix/macOS)
+│   ├── render/             wgpu 31 renderer (Metal backend), naga GLSL->WGSL, Live2D, 2D/3D scenes
+│   ├── web/                WKWebView host (wry) for HTML/JS & HTTP 206 media player
+│   ├── pkg/                Clean-room .pkg, .tex (LZ4, BC1-3), and .mdl parsers
+│   ├── scene/              project.json / scene.json models & macOS Steam discovery
+│   ├── script/             rquickjs SceneScript sandbox
+│   ├── audio/              CoreAudio playback (rodio) + non-Windows WASAPI/SMTC stubs
+│   ├── video/              Dynamic libloading wrapper (libmpv.dylib / libmpv-2.dll)
+│   ├── desktop-host/       Desktop embedding layer (Win32 + Unix/macOS stub)
 │   └── tools/              CLI wallframe-tools / frame-tools (render-scene, shader-audit, etc.)
 └── scripts/
-    ├── build-macos-app.sh  Compile & signe WallFrame.app + WallFrame.saver
-    └── build-macos-dmg.sh  Génère & vérifie WallFrame-1.0.0-arm64.dmg (UDZO)
+    ├── build-macos-app.sh  Builds & ad-hoc signs WallFrame.app + WallFrame.saver
+    └── build-macos-dmg.sh  Packages & verifies WallFrame-1.0.0-arm64.dmg (UDZO)
 ```
 
-### Stack & Choix d'ingénierie
-- **Rust Edition 2024** (`rustc 1.100+`), lints stricts (`unsafe_op_in_unsafe_fn = "deny"`, `clippy::undocumented_unsafe_blocks = "deny"`).
-- **AppKit (`objc2`)** : fenêtres bureau sans bordure au niveau `CGWindowLevelForKey(kCGDesktopWindowLevelKey)`, `CanJoinAllSpaces | Stationary | IgnoresCycle`, `ignoresMouseEvents = true`, support multi-écrans et redimensionnement dynamique.
-- **Rendu GPU Metal (`wgpu 31`)** : backend **`metal`** activé sur macOS pour `Live2DRenderer` (`mocari`) et `SceneRenderer` (multi-pass effects, particules, puppet warp, 3D `.mdl`).
-- **Médias (`WKWebView` + `AVFoundation`)** :
-  - Lecteur bureau `MediaWallpaperView` utilisant le schéma relatif `src="/media"` en **HTTP `206 Partial Content`**, contrôles WebKit désactivés, `object-fit: cover` plein écran et boucle fiable sur événement `ended`.
-  - Économiseur **`WallFrame.saver`** auto-contenu (média et `config.json` copiés dans `Contents/Resources/` + re-signature) pour contourner proprement le bac à sable de `legacyScreenSaver` sur macOS récent.
-- **Cycle de vie système** : observateurs `NSDistributedNotificationCenter` (`com.apple.screenIsLocked` / `screenIsUnlocked`) et `NSWorkspace` (veille/réveil/session) pilotant un état `system_paused` indépendant de la pause manuelle.
-- **Stockage local** : `~/Library/Application Support/WallFrame/` (`settings.json`, `thumbs/`, `lockscreen-*.png`).
+### Stack & Engineering Notes
+- **Rust Edition 2024** (`rustc 1.100+`) with strict safety lints (`unsafe_op_in_unsafe_fn = "deny"`, `clippy::undocumented_unsafe_blocks = "deny"`).
+- **AppKit (`objc2`)**: borderless desktop windows at `CGWindowLevelForKey(kCGDesktopWindowLevelKey)`, `CanJoinAllSpaces | Stationary | IgnoresCycle`, `ignoresMouseEvents = true`, multi-display support, and automatic display/resize tracking.
+- **Metal GPU (`wgpu 31`)**: native **`metal`** backend powering `Live2DRenderer` (`mocari`) and `SceneRenderer` (multi-pass effects, particles, puppet warp, 3D `.mdl`).
+- **Media (`WKWebView` + `AVFoundation`)**:
+  - `MediaWallpaperView` serves local media with relative `src="/media"` over **HTTP `206 Partial Content`**, hides WebKit media controls, fills the display via `object-fit: cover`, and reliably loops on `ended`.
+  - **`WallFrame.saver`** embeds the active wallpaper and `config.json` inside its own `Contents/Resources/` bundle (re-signed ad-hoc) so macOS's sandboxed `legacyScreenSaver` host always has read access without Desktop/TCC errors.
+- **System Lifecycle**: `NSDistributedNotificationCenter` (`com.apple.screenIsLocked` / `screenIsUnlocked`) and `NSWorkspace` (sleep/wake/session) observers drive a dedicated `system_paused` state separate from manual pause.
+- **Local Storage**: `~/Library/Application Support/WallFrame/` (`settings.json`, `thumbs/`, `lockscreen-*.png`).
 
-### Compiler depuis les sources (macOS Apple Silicon)
+### Building from Source (macOS Apple Silicon)
 
-Prérequis : Xcode Command Line Tools (`xcode-select --install`) et Rust stable (`rustup`).
+Prerequisites: Xcode Command Line Tools (`xcode-select --install`) and stable Rust (`rustup`).
 
 ```bash
-# 1. Cloner le dépôt
+# 1. Clone the repository
 git clone https://github.com/one-DHia/WallFrame.git
 cd WallFrame
 
-# 2. Compiler les binaires release (WallFrame + wallframe-tools)
+# 2. Build release binaries (WallFrame + wallframe-tools)
 cargo build --release -p frame-macos-app -p frame-tools
 
-# 3. Construire et signer WallFrame.app + WallFrame.saver
+# 3. Build and sign WallFrame.app + WallFrame.saver
 bash scripts/build-macos-app.sh
 
-# 4. Générer et vérifier le DMG
+# 4. Package and verify the DMG
 bash scripts/build-macos-dmg.sh
 ```
 
-Les sorties sont générées dans :
+Outputs:
 - `target/macos-bundle/WallFrame.app`
 - `target/macos-bundle/WallFrame.saver`
 - `target/macos-bundle/WallFrame-1.0.0-arm64.dmg`
 
-### Vérifications CI locales
+### Local CI Checks
 ```bash
 cargo fmt --all -- --check
 cargo clippy -p frame-pkg -p frame-scene -p frame-audio -p frame-script \
@@ -147,16 +147,16 @@ cargo test -p frame-pkg -p frame-audio -p frame-script -p frame-video \
   -p frame-web -p frame-render -p frame-desktop-host -p frame-tools --lib
 ```
 
-### Limites connues
-- **Architecture** : build ciblant actuellement **Apple Silicon (`arm64`)** uniquement.
-- **Écran de verrouillage Apple** : macOS interdit l'exécution d'apps tierces *en direct* sur l'écran de saisie du mot de passe (`loginwindow`). **WallFrame** met donc la lecture en pause pendant le verrouillage et propose **Set as Lock Screen** (image haute résolution) + **WallFrame.saver** (économiseur vidéo natif).
-- **Scènes Wallpaper Engine** : certains shaders ou textures vidéo MP4 intégrées (`video_tex`) nécessitent encore un backend AVFoundation natif.
+### Known Limitations
+- **Architecture**: currently builds for **Apple Silicon (`arm64`)** only.
+- **macOS Lock Screen**: Apple does not allow third-party apps to run live code on top of `loginwindow`. **WallFrame** automatically pauses during lock/sleep and offers **Set as Lock Screen** (high-resolution snapshot) plus the native **WallFrame.saver** video screensaver.
+- **Wallpaper Engine scenes**: some complex shaders and embedded MP4 video textures (`video_tex`) still need a native AVFoundation backend.
 
 ---
 
-## 📄 Licences & Crédits
+## 📄 License & Credits
 
-- **WallFrame** est distribué sous double licence **[MIT](LICENSE-MIT)** ou **[Apache-2.0](LICENSE-APACHE)**, au choix.
-- Basé sur le moteur open-source **`frame-rust`** (*Copyright (c) 2026 frame-rust Contributors*). La documentation amont d'origine est conservée dans [`docs/UPSTREAM_FRAME_RUST_README.md`](docs/UPSTREAM_FRAME_RUST_README.md).
-- Notices des bibliothèques tierces : [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
-- **WallFrame** n'est affilié à, ni approuvé par, Apple Inc., Valve Corporation, Wallpaper Engine ou Live2D Inc.
+- **WallFrame** is dual-licensed under **[MIT](LICENSE-MIT)** or **[Apache-2.0](LICENSE-APACHE)**, at your option.
+- Built on the open-source **`frame-rust`** engine (*Copyright (c) 2026 frame-rust Contributors*). The original upstream documentation is kept at [`docs/UPSTREAM_FRAME_RUST_README.md`](docs/UPSTREAM_FRAME_RUST_README.md).
+- Third-party dependency notices: [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+- **WallFrame** is not affiliated with, endorsed by, or associated with Apple Inc., Valve Corporation, Wallpaper Engine, or Live2D Inc.
