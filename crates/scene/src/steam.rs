@@ -208,11 +208,16 @@ pub fn auto_detect_wallpaper_engine_paths() -> Option<WallpaperEnginePaths> {
     if let Ok(env_root) = std::env::var("STEAM_PATH")
         && !env_root.trim().is_empty()
     {
-        push_unique(PathBuf::from(env_root.trim().replace('/', "\\")));
+        #[cfg(windows)]
+        let normalized = env_root.trim().replace('/', "\\");
+        #[cfg(not(windows))]
+        let normalized = env_root.trim().to_string();
+        push_unique(PathBuf::from(normalized));
     }
     for reg_root in discover_registry_steam_roots() {
         push_unique(reg_root);
     }
+    #[cfg(windows)]
     for default_root in [
         r"C:\Program Files (x86)\Steam",
         r"C:\Program Files\Steam",
@@ -226,6 +231,15 @@ pub fn auto_detect_wallpaper_engine_paths() -> Option<WallpaperEnginePaths> {
         r"G:\SteamLibrary",
     ] {
         push_unique(PathBuf::from(default_root));
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+        push_unique(home.join("Library/Application Support/Steam"));
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+        push_unique(home.join(".local/share/Steam"));
+        push_unique(home.join(".steam/steam"));
     }
 
     let mut library_roots: Vec<PathBuf> = Vec::new();

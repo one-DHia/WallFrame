@@ -945,23 +945,49 @@ fn load_font_bytes(assets: &SceneAssetSource, font_path: Option<&str>) -> Result
             return Ok(bytes);
         }
         if let Some(file_name) = Path::new(rel).file_name() {
-            let win_candidate = Path::new(r"C:\Windows\Fonts").join(file_name);
-            if let Ok(bytes) = std::fs::read(&win_candidate) {
-                return Ok(bytes);
+            #[cfg(windows)]
+            let font_dirs: &[&str] = &[r"C:\Windows\Fonts"];
+            #[cfg(target_os = "macos")]
+            let font_dirs: &[&str] = &[
+                "/System/Library/Fonts/Supplemental",
+                "/System/Library/Fonts",
+                "/Library/Fonts",
+            ];
+            #[cfg(all(unix, not(target_os = "macos")))]
+            let font_dirs: &[&str] = &["/usr/share/fonts", "/usr/local/share/fonts"];
+            for dir in font_dirs {
+                let candidate = Path::new(dir).join(file_name);
+                if let Ok(bytes) = std::fs::read(&candidate) {
+                    return Ok(bytes);
+                }
             }
         }
     }
-    for fallback in [
+    #[cfg(windows)]
+    let fallbacks: &[&str] = &[
         r"C:\Windows\Fonts\segoeui.ttf",
         r"C:\Windows\Fonts\arial.ttf",
         r"C:\Windows\Fonts\consola.ttf",
-    ] {
+    ];
+    #[cfg(target_os = "macos")]
+    let fallbacks: &[&str] = &[
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/System/Library/Fonts/Supplemental/Verdana.ttf",
+        "/System/Library/Fonts/Supplemental/Courier New.ttf",
+        "/Library/Fonts/Arial.ttf",
+    ];
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let fallbacks: &[&str] = &[
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+    ];
+    for fallback in fallbacks {
         if let Ok(bytes) = std::fs::read(fallback) {
             return Ok(bytes);
         }
     }
     Err(format!(
-        "could not locate requested font `{}` or Windows system fallback font",
+        "could not locate requested font `{}` or system fallback font",
         font_path.unwrap_or("<default>")
     ))
 }

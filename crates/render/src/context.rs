@@ -100,11 +100,26 @@ impl GpuContext {
         let mut backend_options = wgpu::BackendOptions::default();
         backend_options.dx12.presentation_system = presentation_system;
 
-        let backends = match config.backend {
-            GraphicsBackendPreference::Dx12 => wgpu::Backends::DX12,
-            GraphicsBackendPreference::Vulkan => wgpu::Backends::VULKAN,
-            GraphicsBackendPreference::Dx12WithVulkanFallback => {
-                wgpu::Backends::DX12 | wgpu::Backends::VULKAN
+        let backends = {
+            #[cfg(windows)]
+            {
+                match config.backend {
+                    GraphicsBackendPreference::Dx12 => wgpu::Backends::DX12,
+                    GraphicsBackendPreference::Vulkan => wgpu::Backends::VULKAN,
+                    GraphicsBackendPreference::Dx12WithVulkanFallback => {
+                        wgpu::Backends::DX12 | wgpu::Backends::VULKAN
+                    }
+                }
+            }
+            #[cfg(target_os = "macos")]
+            {
+                let _ = config.backend;
+                wgpu::Backends::METAL
+            }
+            #[cfg(all(unix, not(target_os = "macos")))]
+            {
+                let _ = config.backend;
+                wgpu::Backends::VULKAN
             }
         };
 

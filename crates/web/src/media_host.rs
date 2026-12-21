@@ -12,10 +12,13 @@ use std::path::{Path, PathBuf};
 use raw_window_handle::HasWindowHandle;
 use wry::dpi::{PhysicalPosition, PhysicalSize};
 use wry::http::{Request, Response, StatusCode, header};
+#[cfg(windows)]
 use wry::{
     MemoryUsageLevel, Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows,
     WebViewExtWindows,
 };
+#[cfg(not(windows))]
+use wry::{Rect, WebContext, WebView, WebViewBuilder};
 
 use crate::error::{Result, WebError};
 
@@ -92,8 +95,18 @@ fn media_mime_for_path(path: &Path) -> &'static str {
 }
 
 fn media_webview_data_dir() -> PathBuf {
+    #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME")
+        .map(|h| PathBuf::from(h).join("Library/Application Support"))
+        .unwrap_or_else(std::env::temp_dir);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
         .unwrap_or_else(std::env::temp_dir);
     base.join("frame-rust").join("webview-media")
 }
@@ -124,11 +137,11 @@ fn build_media_player_html(is_image: bool, cfg: &MediaWallpaperConfig) -> String
 <meta charset="utf-8" />
 <style>
   html, body {{ margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }}
-  #m {{ width: 100%; height: 100%; object-fit: {fit}; display: block; user-select: none; -webkit-user-drag: none; }}
+  #m {{ position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: {fit}; display: block; user-select: none; -webkit-user-drag: none; }}
 </style>
 </head>
 <body>
-  <img id="m" src="https://{MEDIA_PROTOCOL_SCHEME}.localhost/media" alt="" />
+  <img id="m" src="/media" alt="" />
 </body>
 </html>"#
         )
@@ -140,14 +153,27 @@ fn build_media_player_html(is_image: bool, cfg: &MediaWallpaperConfig) -> String
 <meta charset="utf-8" />
 <style>
   html, body {{ margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }}
-  #v {{ width: 100%; height: 100%; object-fit: {fit}; display: block; background: #000; }}
+  #v {{ position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: {fit}; display: block; background: #000; pointer-events: none; }}
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-play-button,
+  video::-webkit-media-controls-timeline,
+  video::-webkit-media-controls-start-playback-button {{
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    -webkit-appearance: none !important;
+  }}
 </style>
 </head>
 <body>
-  <video id="v" autoplay loop playsinline preload="auto"{muted_attr} src="https://{MEDIA_PROTOCOL_SCHEME}.localhost/media"></video>
+  <video id="v" autoplay loop playsinline preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback"{muted_attr} src="/media"></video>
   <script>
     (function () {{
       const v = document.getElementById("v");
+      v.controls = false;
+      v.loop = true;
       v.volume = {vol:.4};
       v.muted = {muted_js};
       v.playbackRate = {speed:.4};
@@ -161,6 +187,10 @@ fn build_media_player_html(is_image: bool, cfg: &MediaWallpaperConfig) -> String
         }}
       }}
       v.addEventListener("canplay", tryPlay, {{ once: true }});
+      v.addEventListener("ended", function () {{
+        v.currentTime = 0;
+        tryPlay();
+      }});
       tryPlay();
       window.__frameSetPaused = function (paused) {{
         if (paused) {{
@@ -335,9 +365,19 @@ impl MediaWallpaperView {
         let html = build_media_player_html(is_image, &config);
         let media_path = config.media_path.clone();
 
+        #[cfg(not(target_os = "macos"))]
         let bounds = Rect {
             position: PhysicalPosition::new(0, 0).into(),
             size: PhysicalSize::new(config.width.max(1), config.height.max(1)).into(),
+        };
+        #[cfg(target_os = "macos")]
+        let bounds = Rect {
+            position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
+            size: wry::dpi::LogicalSize::new(
+                f64::from(config.width.max(1)),
+                f64::from(config.height.max(1)),
+            )
+            .into(),
         };
 
         let data_dir = media_webview_data_dir();
@@ -346,6 +386,7 @@ impl MediaWallpaperView {
 
         // Keep `args` identical across all media wallpapers (mute is controlled via the `<video>`
         // element in HTML/JS) to avoid WebView2 `0x8007139F` environment mismatch errors.
+        #[cfg(windows)]
         const MEDIA_ARGS: &str = "\
             --autoplay-policy=no-user-gesture-required \
             --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,BackForwardCache,Prerender2,PaintHolding,SpareRendererForSitePerProcess,LensOverlay,msEdgeSidebarV2,msEdgeMiniMenu,msEdgeWorkspaces,msEdgeShopping \
@@ -369,23 +410,36 @@ impl MediaWallpaperView {
             --disable-renderer-backgrounding \
             --disable-backgrounding-occluded-windows";
 
-        let webview = WebViewBuilder::new_with_web_context(&mut web_context)
+        #[cfg(windows)]
+        let builder = WebViewBuilder::new_with_web_context(&mut web_context)
             .with_bounds(bounds)
             .with_background_color((0, 0, 0, 255))
             .with_devtools(false)
             .with_default_context_menus(false)
             .with_browser_accelerator_keys(false)
             .with_https_scheme(true)
-            .with_additional_browser_args(MEDIA_ARGS)
+            .with_additional_browser_args(MEDIA_ARGS);
+        #[cfg(not(windows))]
+        let builder = WebViewBuilder::new_with_web_context(&mut web_context)
+            .with_bounds(bounds)
+            .with_background_color((0, 0, 0, 255))
+            .with_autoplay(true)
+            .with_devtools(false);
+
+        #[cfg(windows)]
+        let entry_url = format!("https://{MEDIA_PROTOCOL_SCHEME}.localhost/index.html");
+        #[cfg(not(windows))]
+        let entry_url = format!("{MEDIA_PROTOCOL_SCHEME}://localhost/index.html");
+
+        let webview = builder
             .with_custom_protocol(MEDIA_PROTOCOL_SCHEME.to_string(), move |_id, req| {
                 serve_media_request(&media_path, &html, &req)
             })
-            .with_url(format!(
-                "https://{MEDIA_PROTOCOL_SCHEME}.localhost/index.html"
-            ))
+            .with_url(entry_url)
             .build_as_child(parent_window)
             .map_err(|e| WebError::WebView(e.to_string()))?;
 
+        #[cfg(windows)]
         if is_image {
             let _ = webview.set_memory_usage_level(MemoryUsageLevel::Low);
         }
@@ -413,6 +467,7 @@ impl MediaWallpaperView {
                 if paused { "true" } else { "false" }
             );
             let _ = self.webview.evaluate_script(&js);
+            #[cfg(windows)]
             let _ = self.webview.set_memory_usage_level(if paused {
                 MemoryUsageLevel::Low
             } else {

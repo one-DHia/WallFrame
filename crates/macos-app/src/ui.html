@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WallFrame</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-hover: #1f2431;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --danger: #f87171;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: 62px 1fr;
+      height: 100%;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(23, 26, 35, 0.92);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    button:hover, select:hover {
+      background: #272d3d;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #06131d;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button.primary:hover { background: #56ccf9; }
+    button.danger { color: var(--danger); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      height: 100%;
+      min-height: 0;
+    }
+    .content {
+      padding: 20px 22px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .card-thumb {
+      aspect-ratio: 16 / 9;
+      background: #090b10;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .card-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 17, 23, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .badge.live {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+    }
+    .badge.missing {
+      background: rgba(248, 113, 113, 0.2);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+    }
+    .card-remove {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+      background: rgba(15, 17, 23, 0.82);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      opacity: 0;
+      transition: opacity 0.14s ease, color 0.14s ease;
+    }
+    .card:hover .card-remove { opacity: 1; }
+    .card-remove:hover { color: var(--danger); background: rgba(15, 17, 23, 0.96); }
+    .card-meta {
+      padding: 10px 12px 12px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 0 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .empty-hint {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      padding: 28px 22px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.015);
+      text-align: center;
+    }
+    .empty-hint strong { color: var(--text); }
+    aside {
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .preview-box {
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090b10;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      position: relative;
+    }
+    .preview-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ins-title {
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+    .ins-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .toggle-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .status-pill {
+      margin-top: auto;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .status-pill strong { color: var(--text); font-weight: 600; }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .dot.on { background: var(--ok); }
+    .dot.paused { background: #fbbf24; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="WallFrame" />
+        <h1>WallFrame</h1>
+        <span>Metal</span>
+      </div>
+      <div class="controls">
+        <button id="btn-open" class="primary">Open File…</button>
+        <button id="btn-pause">Pause</button>
+        <button id="btn-mute">Mute</button>
+        <button id="btn-stop" class="danger">Stop</button>
+      </div>
+    </header>
+    <main>
+      <section class="content">
+        <div class="section-head">
+          <h2>Saved Wallpapers</h2>
+          <button id="btn-folder">Open Data Folder</button>
+        </div>
+        <div id="saved-grid" class="grid"></div>
+      </section>
+      <aside>
+        <div id="preview" class="preview-box">No selection</div>
+        <div>
+          <h3 id="ins-title" class="ins-title">No wallpaper selected</h3>
+          <p id="ins-desc" class="ins-desc">Open a video, GIF, image, Live2D (.model3.json), Wallpaper Engine scene (.pkg / folder), or HTML wallpaper.</p>
+        </div>
+        <div class="actions">
+          <button id="btn-apply" class="primary" disabled>Apply to Desktop</button>
+          <button id="btn-lockscreen" disabled>Set as Lock Screen</button>
+          <button id="btn-screensaver">Use as Screensaver</button>
+          <button id="btn-preview-ss">Preview Screensaver</button>
+          <button id="btn-remove-saved" class="danger" style="display:none">Remove from Saved</button>
+        </div>
+        <div class="field">
+          <label for="sel-fit">Scaling</label>
+          <select id="sel-fit">
+            <option value="cover">Cover (fill screen)</option>
+            <option value="contain">Contain (fit inside)</option>
+            <option value="fill">Stretch</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>System</label>
+          <label class="toggle-row" for="chk-autostart">
+            <span>Launch at Login</span>
+            <input type="checkbox" id="chk-autostart" />
+          </label>
+        </div>
+        <div class="status-pill" id="status-box">
+          <span class="dot" id="status-dot"></span>
+          <strong id="status-title">Idle</strong><br />
+          <span id="status-sub">Ready</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const send = (msg) => {
+      if (window.ipc && typeof window.ipc.postMessage === "function") {
+        window.ipc.postMessage(JSON.stringify(msg));
+      }
+    };
+
+    let state = {
+      savedWallpapers: [],
+      activePath: null,
+      activeTitle: null,
+      paused: false,
+      systemPaused: false,
+      muted: true,
+      objectFit: "cover",
+      autostart: false,
+      screenCount: 1,
+      error: null,
+      notice: null
+    };
+    let selectedPath = null;
+
+    function render() {
+      const savedGrid = document.getElementById("saved-grid");
+      savedGrid.innerHTML = "";
+      if (!state.savedWallpapers || state.savedWallpapers.length === 0) {
+        savedGrid.innerHTML = `<div class="empty-hint" style="grid-column: 1 / -1;">No saved wallpapers yet.<br />Click <strong>Open File…</strong> to add a video, GIF, image, Live2D model (<code>.model3.json</code>), Wallpaper Engine scene (<code>.pkg</code>), or HTML wallpaper.</div>`;
+      } else {
+        for (const [idx, item] of state.savedWallpapers.entries()) {
+          const isSelected = selectedPath === item.path;
+          const isLive = state.activePath === item.path;
+          const card = document.createElement("div");
+          card.className = "card" + (isSelected ? " active" : "");
+          const badgeClass = !item.exists ? "missing" : (isLive ? "live" : "");
+          const badgeLabel = !item.exists ? "Missing" : (isLive ? "Active" : item.kind);
+          const thumbUrl = `thumb?i=${idx}&k=${encodeURIComponent(item.title)}`;
+          card.innerHTML = `
+            <div class="card-thumb">
+              <span>${item.kind}</span>
+              ${item.exists ? `<img src="${thumbUrl}" alt="" onerror="this.remove()" />` : ""}
+              <span class="badge ${badgeClass}">${badgeLabel}</span>
+              <button class="card-remove" title="Remove from Saved">×</button>
+            </div>
+            <div class="card-meta">
+              <p class="card-title"></p>
+              <p class="card-sub"></p>
+            </div>
+          `;
+          card.querySelector(".card-title").textContent = item.title;
+          card.querySelector(".card-sub").textContent = item.exists ? item.kind : `${item.kind} · Missing`;
+          card.querySelector(".card-remove").onclick = (ev) => {
+            ev.stopPropagation();
+            if (isSelected) selectedPath = null;
+            send({ cmd: "removeSaved", path: item.path });
+          };
+          card.onclick = () => {
+            selectedPath = item.path;
+            render();
+          };
+          card.ondblclick = () => {
+            selectedPath = item.path;
+            send({ cmd: "applySaved", path: item.path });
+          };
+          savedGrid.appendChild(card);
+        }
+      }
+
+      if (!selectedPath) {
+        if (state.activePath && state.savedWallpapers.some((w) => w.path === state.activePath)) {
+          selectedPath = state.activePath;
+        } else if (state.savedWallpapers.length > 0) {
+          selectedPath = state.savedWallpapers[0].path;
+        }
+      }
+
+      const btnRemove = document.getElementById("btn-remove-saved");
+      const btnApply = document.getElementById("btn-apply");
+      const btnLock = document.getElementById("btn-lockscreen");
+      const idx = selectedPath ? state.savedWallpapers.findIndex((w) => w.path === selectedPath) : -1;
+      if (idx >= 0) {
+        const sel = state.savedWallpapers[idx];
+        const thumbUrl = `thumb?i=${idx}&k=${encodeURIComponent(sel.title)}`;
+        document.getElementById("preview").innerHTML = sel.exists
+          ? `<span>${sel.kind}</span><img src="${thumbUrl}" alt="" onerror="this.remove()" />`
+          : `<span>${sel.kind}</span>`;
+        document.getElementById("ins-title").textContent = sel.title;
+        document.getElementById("ins-desc").textContent = sel.exists
+          ? `Saved ${sel.kind} wallpaper`
+          : `File not found. Re-open it with Open File….`;
+        btnApply.disabled = !sel.exists;
+        btnLock.disabled = !sel.exists;
+        btnRemove.style.display = "block";
+      } else {
+        document.getElementById("preview").textContent = "No selection";
+        document.getElementById("ins-title").textContent = "No wallpaper selected";
+        document.getElementById("ins-desc").textContent = "Open a video, GIF, image, Live2D (.model3.json), Wallpaper Engine scene (.pkg / folder), or HTML wallpaper.";
+        btnApply.disabled = true;
+        btnLock.disabled = true;
+        btnRemove.style.display = "none";
+      }
+
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+      document.getElementById("btn-mute").textContent = state.muted ? "Unmute" : "Mute";
+      document.getElementById("sel-fit").value = state.objectFit || "cover";
+      document.getElementById("chk-autostart").checked = Boolean(state.autostart);
+
+      const dot = document.getElementById("status-dot");
+      const title = document.getElementById("status-title");
+      const sub = document.getElementById("status-sub");
+      if (state.error) {
+        dot.className = "dot";
+        title.textContent = "Notice";
+        sub.textContent = state.error;
+      } else if (state.notice) {
+        dot.className = "dot on";
+        title.textContent = "Done";
+        sub.textContent = state.notice;
+      } else if (state.activeTitle) {
+        dot.className = (state.paused || state.systemPaused) ? "dot paused" : "dot on";
+        title.textContent = state.systemPaused ? "Paused (Locked/Sleep)" : (state.paused ? "Paused" : "Running");
+        sub.textContent = `${state.activeTitle} · ${state.screenCount} display${state.screenCount === 1 ? "" : "s"}`;
+      } else {
+        dot.className = "dot";
+        title.textContent = "Idle";
+        sub.textContent = `${state.screenCount} display${state.screenCount === 1 ? "" : "s"} detected`;
+      }
+    }
+
+    window.__frameReceiveState = (next) => {
+      state = next;
+      render();
+    };
+
+    document.getElementById("btn-apply").onclick = () => {
+      if (selectedPath) send({ cmd: "applySaved", path: selectedPath });
+    };
+    document.getElementById("btn-lockscreen").onclick = () => {
+      if (selectedPath) send({ cmd: "setLockScreen", path: selectedPath });
+    };
+    document.getElementById("btn-screensaver").onclick = () => {
+      send({ cmd: "setScreensaver" });
+    };
+    document.getElementById("btn-preview-ss").onclick = () => {
+      send({ cmd: "previewScreensaver" });
+    };
+    document.getElementById("btn-remove-saved").onclick = () => {
+      if (selectedPath) {
+        const path = selectedPath;
+        selectedPath = null;
+        send({ cmd: "removeSaved", path });
+      }
+    };
+    document.getElementById("btn-open").onclick = () => send({ cmd: "openLocalFile" });
+    document.getElementById("btn-pause").onclick = () => send({ cmd: "togglePause" });
+    document.getElementById("btn-mute").onclick = () => send({ cmd: "toggleMute" });
+    document.getElementById("btn-stop").onclick = () => send({ cmd: "stop" });
+    document.getElementById("btn-folder").onclick = () => send({ cmd: "openDataFolder" });
+    document.getElementById("sel-fit").onchange = (e) => send({ cmd: "setFit", objectFit: e.target.value });
+    document.getElementById("chk-autostart").onchange = (e) => send({ cmd: "setAutostart", enabled: e.target.checked });
+
+    send({ cmd: "bootstrap" });
+  </script>
+</body>
+</html>

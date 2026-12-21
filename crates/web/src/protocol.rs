@@ -18,7 +18,14 @@ pub fn build_entry_url(relative_entry: &str) -> String {
         .trim_start_matches("./")
         .trim_start_matches('/')
         .to_string();
-    format!("https://{WALLPAPER_PROTOCOL_SCHEME}.localhost/{clean}")
+    #[cfg(windows)]
+    {
+        format!("https://{WALLPAPER_PROTOCOL_SCHEME}.localhost/{clean}")
+    }
+    #[cfg(not(windows))]
+    {
+        format!("{WALLPAPER_PROTOCOL_SCHEME}://localhost/{clean}")
+    }
 }
 
 /// Resolves an incoming HTTP request path safely under `root_dir` and returns an HTTP response.
@@ -158,9 +165,15 @@ mod tests {
         );
         assert_eq!(resolve_safe_path(root, "../../Windows/win.ini"), None);
         assert_eq!(percent_decode("/my%20file%20name.js"), "/my file name.js");
+        #[cfg(windows)]
         assert_eq!(
             build_entry_url(r".\sub\index.html"),
             "https://frame.localhost/sub/index.html"
+        );
+        #[cfg(not(windows))]
+        assert_eq!(
+            build_entry_url(r".\sub\index.html"),
+            "frame://localhost/sub/index.html"
         );
     }
 

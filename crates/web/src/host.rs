@@ -8,10 +8,13 @@ use frame_scene::WallpaperProject;
 use raw_window_handle::HasWindowHandle;
 use serde_json::Value;
 use wry::dpi::{PhysicalPosition, PhysicalSize};
+#[cfg(windows)]
 use wry::{
     MemoryUsageLevel, Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows,
     WebViewExtWindows,
 };
+#[cfg(not(windows))]
+use wry::{Rect, WebContext, WebView, WebViewBuilder};
 
 use crate::error::{Result, WebError};
 use crate::protocol::{WALLPAPER_PROTOCOL_SCHEME, build_entry_url, serve_local_asset};
@@ -85,8 +88,18 @@ pub struct WebWallpaperView {
 }
 
 fn web_wallpaper_data_dir() -> PathBuf {
+    #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME")
+        .map(|h| PathBuf::from(h).join("Library/Application Support"))
+        .unwrap_or_else(std::env::temp_dir);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
         .unwrap_or_else(std::env::temp_dir);
     base.join("frame-rust").join("webview-wallpaper")
 }
@@ -129,9 +142,19 @@ impl WebWallpaperView {
         let ipc_inbox: Arc<Mutex<Vec<WebIpcMessage>>> = Arc::new(Mutex::new(Vec::new()));
         let ipc_sink = Arc::clone(&ipc_inbox);
 
+        #[cfg(not(target_os = "macos"))]
         let bounds = Rect {
             position: PhysicalPosition::new(0, 0).into(),
             size: PhysicalSize::new(config.width.max(1), config.height.max(1)).into(),
+        };
+        #[cfg(target_os = "macos")]
+        let bounds = Rect {
+            position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
+            size: wry::dpi::LogicalSize::new(
+                f64::from(config.width.max(1)),
+                f64::from(config.height.max(1)),
+            )
+            .into(),
         };
 
         let data_dir = web_wallpaper_data_dir();
@@ -140,6 +163,7 @@ impl WebWallpaperView {
         // Keep `browser_args` 100% identical across all web wallpapers (never toggle `--mute-audio`
         // here; muting is handled at runtime in the preload shim) so WebView2 never rejects a shared
         // `webview-wallpaper` profile with `HRESULT(0x8007139F)` (`ERROR_INVALID_STATE`).
+        #[cfg(windows)]
         const BROWSER_ARGS: &str = "\
             --autoplay-policy=no-user-gesture-required \
             --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,BackForwardCache,Prerender2,PaintHolding,SpareRendererForSitePerProcess,LensOverlay,msEdgeSidebarV2,msEdgeMiniMenu,msEdgeWorkspaces,msEdgeShopping \
@@ -174,16 +198,19 @@ impl WebWallpaperView {
             let mut web_context = WebContext::new(Some(data_dir.clone()));
             let root_for_protocol = root_for_protocol.clone();
             let ipc_sink = Arc::clone(&ipc_sink);
-            let res = WebViewBuilder::new_with_web_context(&mut web_context)
+            let builder = WebViewBuilder::new_with_web_context(&mut web_context)
                 .with_bounds(bounds)
                 .with_background_color((0, 0, 0, 255))
                 .with_autoplay(true)
                 .with_devtools(config.devtools)
+                .with_initialization_script(&preload_js);
+            #[cfg(windows)]
+            let builder = builder
+                .with_https_scheme(true)
                 .with_default_context_menus(config.devtools)
                 .with_browser_accelerator_keys(config.devtools)
-                .with_https_scheme(true)
-                .with_initialization_script(&preload_js)
-                .with_additional_browser_args(BROWSER_ARGS)
+                .with_additional_browser_args(BROWSER_ARGS);
+            let res = builder
                 .with_custom_protocol(WALLPAPER_PROTOCOL_SCHEME.to_string(), move |_wv_id, req| {
                     serve_local_asset(&root_for_protocol, &req)
                 })
@@ -280,6 +307,7 @@ impl WebWallpaperView {
         }
         let js = build_set_paused_js(paused);
         let _ = self.webview.evaluate_script(&js);
+        #[cfg(windows)]
         let _ = self.webview.set_memory_usage_level(if paused {
             MemoryUsageLevel::Low
         } else {

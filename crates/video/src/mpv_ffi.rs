@@ -126,15 +126,47 @@ pub fn candidate_mpv_dll_paths(explicit_override: Option<&Path>) -> Vec<PathBuf>
     if let Ok(exe) = std::env::current_exe()
         && let Some(dir) = exe.parent()
     {
-        paths.push(dir.join("libmpv-2.dll"));
-        paths.push(dir.join("mpv-2.dll"));
-        paths.push(dir.join("bin").join("libmpv-2.dll"));
-        paths.push(dir.join("bin").join("mpv-2.dll"));
+        #[cfg(windows)]
+        {
+            paths.push(dir.join("libmpv-2.dll"));
+            paths.push(dir.join("mpv-2.dll"));
+            paths.push(dir.join("bin").join("libmpv-2.dll"));
+            paths.push(dir.join("bin").join("mpv-2.dll"));
+        }
+        #[cfg(target_os = "macos")]
+        {
+            paths.push(dir.join("libmpv.2.dylib"));
+            paths.push(dir.join("libmpv.dylib"));
+            paths.push(dir.join("Frameworks").join("libmpv.2.dylib"));
+            paths.push(dir.join("Frameworks").join("libmpv.dylib"));
+        }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        {
+            paths.push(dir.join("libmpv.so.2"));
+            paths.push(dir.join("libmpv.so"));
+        }
     }
-    paths.push(PathBuf::from("third_party/mpv/libmpv-2.dll"));
-    paths.push(PathBuf::from("third_party/mpv/mpv-2.dll"));
-    paths.push(PathBuf::from("libmpv-2.dll"));
-    paths.push(PathBuf::from("mpv-2.dll"));
+    #[cfg(windows)]
+    {
+        paths.push(PathBuf::from("third_party/mpv/libmpv-2.dll"));
+        paths.push(PathBuf::from("third_party/mpv/mpv-2.dll"));
+        paths.push(PathBuf::from("libmpv-2.dll"));
+        paths.push(PathBuf::from("mpv-2.dll"));
+    }
+    #[cfg(target_os = "macos")]
+    {
+        paths.push(PathBuf::from("/opt/homebrew/lib/libmpv.2.dylib"));
+        paths.push(PathBuf::from("/opt/homebrew/lib/libmpv.dylib"));
+        paths.push(PathBuf::from("/usr/local/lib/libmpv.2.dylib"));
+        paths.push(PathBuf::from("/usr/local/lib/libmpv.dylib"));
+        paths.push(PathBuf::from("libmpv.2.dylib"));
+        paths.push(PathBuf::from("libmpv.dylib"));
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        paths.push(PathBuf::from("libmpv.so.2"));
+        paths.push(PathBuf::from("libmpv.so"));
+    }
     paths
 }
 
@@ -170,7 +202,8 @@ impl MpvLibrary {
         // and never dropped before any `MpvHandle` referencing `Arc<MpvLibrary>`.
         unsafe {
             let fn_version: FnClientApiVersion = load_sym(&lib, b"mpv_client_api_version\0")?;
-            let version = u64::from(fn_version());
+            #[allow(clippy::unnecessary_cast)]
+            let version = fn_version() as u64;
             let api_major = version >> 16;
             let api_minor = version & 0xFFFF;
             if api_major != 2 {
@@ -498,11 +531,27 @@ mod tests {
         let custom = Path::new("C:/custom/libmpv-2.dll");
         let list = candidate_mpv_dll_paths(Some(custom));
         assert_eq!(list[0], custom);
-        assert!(
-            list.iter()
-                .any(|p| p == Path::new("third_party/mpv/libmpv-2.dll"))
-        );
-        assert!(list.iter().any(|p| p == Path::new("mpv-2.dll")));
+        #[cfg(windows)]
+        {
+            assert!(
+                list.iter()
+                    .any(|p| p == Path::new("third_party/mpv/libmpv-2.dll"))
+            );
+            assert!(list.iter().any(|p| p == Path::new("mpv-2.dll")));
+        }
+        #[cfg(target_os = "macos")]
+        {
+            assert!(
+                list.iter()
+                    .any(|p| p == Path::new("/opt/homebrew/lib/libmpv.2.dylib"))
+            );
+            assert!(list.iter().any(|p| p == Path::new("libmpv.dylib")));
+        }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        {
+            assert!(list.iter().any(|p| p == Path::new("libmpv.so.2")));
+            assert!(list.iter().any(|p| p == Path::new("libmpv.so")));
+        }
     }
 
     #[test]
