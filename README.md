@@ -14,7 +14,8 @@
     <img src="https://img.shields.io/github/v/release/one-DHia/WallFrame?color=38bdf8&style=for-the-badge&label=Download" alt="Download latest release" />
   </a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS Apple Silicon" />
-  <img src="https://img.shields.io/badge/Engine-Metal%20%2B%20Rust-f97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust and Metal" />
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/Engine-Metal%20%2B%20DX12-f97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust, Metal and DX12" />
   <a href="LICENSE-MIT">
     <img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-34d399?style=for-the-badge" alt="License MIT / Apache-2.0" />
   </a>
@@ -24,23 +25,21 @@
 
 ## ✨ Download & Install (Simple Guide)
 
-> **Requirements:** Apple Silicon Mac (**M1, M2, M3, M4…**) running **macOS 13 (Ventura)** or later.
-
+### macOS *(Apple Silicon: M1, M2, M3, M4… · macOS 13+)*
 1. **Download** **`WallFrame-1.0.0-arm64.dmg`** from the **[Releases](https://github.com/one-DHia/WallFrame/releases/latest)** page.
 2. **Open** the `.dmg` and **drag `WallFrame.app`** into your **`Applications`** folder.
 3. **Launch `WallFrame`** from `Applications` or Spotlight.
 
-### First Launch on macOS *(normal without an Apple Developer account)*
-Because **WallFrame** is free and independent (not notarized by Apple), macOS may show a one-time notice (*"unidentified developer"*). It is **not** a virus:
+> **First launch on macOS** *(normal without a paid Apple Developer account)*:
+> Try opening `WallFrame` once → click **OK / Done** → open **System Settings → Privacy & Security** → click **Open Anyway**.
+> Or run: `xattr -cr /Applications/WallFrame.app`
 
-- **Easy way:**
-  1. Try opening `WallFrame` once, then click **OK / Done**.
-  2. Open **System Settings → Privacy & Security**.
-  3. Scroll down to the message about `WallFrame` and click **Open Anyway**.
-- **Or via a single Terminal command:**
-  ```bash
-  xattr -cr /Applications/WallFrame.app
-  ```
+### Windows *(Windows 10 / 11 · x64)*
+1. **Download** **`WallFrame-v1.0.0-win64-setup.msi`** from the **[Releases](https://github.com/one-DHia/WallFrame/releases/latest)** page.
+2. **Double-click** the `.msi` file → **Next → Install → Finish**.
+3. Everything is bundled inside — no extra DLLs or runtimes needed.
+
+> **First launch on Windows** *(if SmartScreen appears)*: click **More info → Run anyway**.
 
 ---
 
