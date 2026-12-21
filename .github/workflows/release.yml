@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload assets to (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -67,7 +73,7 @@ jobs:
       - name: Stage release files, build MSI installer, and package portable ZIP
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = if ("${{ inputs.tag }}" -ne "") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
           $ver = ($tag.TrimStart("v") -split "-")[0]
           New-Item -ItemType Directory -Force -Path dist/stage/bin | Out-Null
           Copy-Item target/release/frame-ui.exe dist/stage/frame-rust.exe
@@ -77,7 +83,7 @@ jobs:
           Copy-Item LICENSE-APACHE dist/stage/LICENSE-APACHE
           Copy-Item THIRD_PARTY_NOTICES.txt dist/stage/THIRD_PARTY_NOTICES.txt
 
-          $msiOut = "dist/frame-rust-$tag-win64-setup.msi"
+          $msiOut = "dist/WallFrame-$tag-win64-setup.msi"
           wix build installer/frame-rust.wxs `
             -ext WixToolset.UI.wixext `
             -ext WixToolset.Util.wixext `
@@ -87,28 +93,54 @@ jobs:
             -arch x64 `
             -o "$msiOut"
 
-          $zipOut = "dist/frame-rust-$tag-win64-portable.zip"
+          $zipOut = "dist/WallFrame-$tag-win64-portable.zip"
           Compress-Archive -Path dist/stage/* -DestinationPath "$zipOut" -Force
 
           $hashes = @(
             "$((Get-FileHash $msiOut -Algorithm SHA256).Hash.ToLower())  $(Split-Path $msiOut -Leaf)",
             "$((Get-FileHash $zipOut -Algorithm SHA256).Hash.ToLower())  $(Split-Path $zipOut -Leaf)"
           )
-          Set-Content -Path "dist/SHA256SUMS.txt" -Value $hashes -Encoding UTF8
+          Set-Content -Path "dist/SHA256SUMS-win64.txt" -Value $hashes -Encoding UTF8
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            dist/frame-rust-*-win64-setup.msi
-            dist/frame-rust-*-win64-portable.zip
+            dist/WallFrame-*-win64-setup.msi
+            dist/WallFrame-*-win64-portable.zip
 
-      - name: Upload release assets to GitHub Release
+      - name: Upload Windows assets to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: frame-rust ${{ github.ref_name }}
+          tag_name: ${{ inputs.tag != '' && inputs.tag || github.ref_name }}
           files: |
-            dist/frame-rust-*-win64-setup.msi
-            dist/frame-rust-*-win64-portable.zip
-            dist/SHA256SUMS.txt
-          generate_release_notes: true
+            dist/WallFrame-*-win64-setup.msi
+            dist/WallFrame-*-win64-portable.zip
+            dist/SHA256SUMS-win64.txt
+
+  build-macos-release:
+    name: Build macOS Apple Silicon DMG
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release --locked -p frame-macos-app -p frame-tools
+
+      - name: Package WallFrame.app, WallFrame.saver, and DMG
+        run: |
+          bash scripts/build-macos-app.sh
+          bash scripts/build-macos-dmg.sh
+
+      - name: Upload macOS DMG to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag != '' && inputs.tag || github.ref_name }}
+          files: target/macos-bundle/WallFrame-*-arm64.dmg
